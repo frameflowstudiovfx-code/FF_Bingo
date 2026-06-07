@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #141414;
+  --color-surface: #1E1E1E;
+  --color-gold: #B58C47;
+  --color-gold-light: #D4A85A;
+  --color-cream: #F2F2EF;
+  --color-red: #FF6B6B;
+  --color-yellow: #FFD93D;
+  --color-green: #6BCB77;
+  --color-muted: #888888;
+
+  --font-fredoka: 'Fredoka', sans-serif;
+  --font-mitr: 'Mitr', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: #141414;
+  color: #F2F2EF;
+  font-family: 'Mitr', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .heading {
+  font-family: 'Fredoka', sans-serif;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+/* Card flip animation */
+.card-flip {
+  perspective: 1000px;
+}
+
+.card-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+}
+
+.card-flip.flipped .card-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.card-front,
+.card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-back {
+  transform: rotateY(180deg);
+}
+
+/* Bingo line glow */
+@keyframes bingo-glow {
+  0%, 100% { box-shadow: 0 0 8px #B58C47, 0 0 16px #B58C47; }
+  50% { box-shadow: 0 0 16px #D4A85A, 0 0 32px #D4A85A; }
+}
+
+.bingo-cell-marked {
+  animation: bingo-glow 1.5s ease-in-out infinite;
+}
+
+/* Timer pulse */
+@keyframes timer-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.timer-urgent {
+  animation: timer-pulse 0.5s ease-in-out infinite;
+  color: #FF6B6B;
+}
+
+/* Spin slot machine */
+@keyframes slot-spin {
+  0% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(-20px); opacity: 0; }
+  51% { transform: translateY(20px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.slot-spinning {
+  animation: slot-spin 0.1s linear infinite;
+}
+
+/* Cell mark pop */
+@keyframes cell-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.cell-marked-pop {
+  animation: cell-pop 0.3s ease-out;
+}
