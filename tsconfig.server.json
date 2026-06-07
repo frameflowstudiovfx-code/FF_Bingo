@@ -5,8 +5,7 @@
     "moduleResolution": "nodenext",
     "rootDir": "./server",
     "outDir": "./dist-server",
-    "skipLibCheck": true,
-    "verbatimModuleSyntax": true
+    "skipLibCheck": true
   },
   "include": ["server"]
 }

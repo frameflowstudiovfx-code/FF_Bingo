@@ -222,7 +222,7 @@ export class GameSession {
 
     if (approveCount >= 2) {
       const outcome = this.approveCard(card)
-      return { resolved: true, result: 'approved', ...outcome, votes: card.juryVotes }
+      return { resolved: true, ...outcome, votes: card.juryVotes }
     }
     if (rejectCount >= 2) {
       return { resolved: true, result: 'rejected', votes: card.juryVotes }
