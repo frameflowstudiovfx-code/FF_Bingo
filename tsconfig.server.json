@@ -3,6 +3,7 @@
     "target": "es2022",
     "module": "nodenext",
     "moduleResolution": "nodenext",
+    "rootDir": "./server",
     "outDir": "./dist-server",
     "skipLibCheck": true,
     "verbatimModuleSyntax": true
