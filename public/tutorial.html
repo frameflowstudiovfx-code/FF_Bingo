@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FF BINGO — วิธีเล่น</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Mitr:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #141414;
+    --surface: #1E1E1E;
+    --gold: #B58C47;
+    --gold-light: #D4A85A;
+    --cream: #F2F2EF;
+    --muted: #888888;
+    --red: #FF6B6B;
+    --yellow: #FFD93D;
+    --green: #6BCB77;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'Mitr', sans-serif;
+    height: 100dvh;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* Progress bar */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--yellow));
+    transition: width 0.4s ease;
+    z-index: 100;
+  }
+
+  /* Slides container */
+  #slides {
+    width: 100%;
+    height: 100dvh;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 4rem;
+    opacity: 0;
+    transform: translateX(60px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    pointer-events: none;
+  }
+
+  .slide.active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+
+  .slide.exit {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+
+  /* Nav */
+  #nav {
+    position: fixed;
+    bottom: 2rem;
+    left: 0; right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    z-index: 100;
+  }
+
+  .nav-btn {
+    background: var(--surface);
+    border: 1.5px solid rgba(181,140,71,0.3);
+    color: var(--gold);
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { background: rgba(181,140,71,0.15); border-color: var(--gold); }
+  .nav-btn:disabled { opacity: 0.2; cursor: not-allowed; }
+
+  #dots {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .dot.active {
+    background: var(--gold);
+    width: 24px;
+    border-radius: 4px;
+  }
+
+  #slide-counter {
+    position: fixed;
+    top: 1.2rem; right: 1.5rem;
+    font-family: 'Fredoka', sans-serif;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  /* ── SLIDE COMPONENTS ─────────────────────────────── */
+
+  .tag {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: rgba(181,140,71,0.12);
+    border: 1px solid rgba(181,140,71,0.25);
+    padding: 0.3rem 1rem;
+    border-radius: 99px;
+    margin-bottom: 1.2rem;
+  }
+
+  h1 {
+    font-family: 'Fredoka', sans-serif;
+    font-size: clamp(3.5rem, 8vw, 6rem);
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+  }
+
+  h2 {
+    font-family: 'Fredoka', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 1.1rem;
+    text-align: center;
+    margin-top: 0.5rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1.5px solid rgba(181,140,71,0.2);
+    border-radius: 20px;
+    padding: 1.5rem 2rem;
+  }
+
+  .gold-text { color: var(--gold); }
+  .red-text { color: var(--red); }
+  .green-text { color: var(--green); }
+  .yellow-text { color: var(--yellow); }
+
+  /* Slide 1 — Title */
+  .title-logo {
+    font-family: 'Fredoka', sans-serif;
+    font-size: clamp(4rem, 10vw, 7.5rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, #B58C47, #FFD93D, #B58C47);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .title-sub {
+    font-family: 'Fredoka', sans-serif;
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    color: var(--cream);
+    text-align: center;
+    margin-top: 0.8rem;
+    opacity: 0.7;
+  }
+
+  .title-emoji-row {
+    display: flex;
+    gap: 1rem;
+    font-size: 2.5rem;
+    margin-top: 2rem;
+  }
+
+  /* Slide 2 — Roles */
+  .roles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 800px;
+    margin-top: 1rem;
+  }
+
+  .role-card {
+    background: var(--surface);
+    border: 2px solid rgba(181,140,71,0.15);
+    border-radius: 20px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    transition: border-color 0.3s;
+  }
+
+  .role-card.host { border-color: rgba(181,140,71,0.4); }
+  .role-card.player { border-color: rgba(107,203,119,0.4); }
+  .role-card.jury { border-color: rgba(255,217,61,0.4); }
+
+  .role-emoji { font-size: 3rem; }
+  .role-name {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+  .role-card.host .role-name { color: var(--gold); }
+  .role-card.player .role-name { color: var(--green); }
+  .role-card.jury .role-name { color: var(--yellow); }
+
+  .role-desc { color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
+  .role-device {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 99px;
+    font-family: 'Fredoka', sans-serif;
+  }
+  .role-card.host .role-device { background: rgba(181,140,71,0.15); color: var(--gold); }
+  .role-card.player .role-device { background: rgba(107,203,119,0.15); color: var(--green); }
+  .role-card.jury .role-device { background: rgba(255,217,61,0.15); color: var(--yellow); }
+
+  /* Slide 3 — Join */
+  .join-row {
+    display: flex;
+    align-items: center;
+    gap: 3rem;
+    margin-top: 1.5rem;
+  }
+
+  .qr-box {
+    width: 160px; height: 160px;
+    background: var(--cream);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    flex-shrink: 0;
+  }
+
+  .join-or {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.5rem;
+    color: var(--muted);
+  }
+
+  .code-box {
+    background: var(--surface);
+    border: 2px solid rgba(181,140,71,0.3);
+    border-radius: 20px;
+    padding: 1.5rem 2.5rem;
+    text-align: center;
+  }
+
+  .code-label { color: var(--muted); font-size: 0.8rem; margin-bottom: 0.5rem; }
+  .code-sample {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 2.8rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .join-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .step-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .step-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: rgba(181,140,71,0.2);
+    color: var(--gold);
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Slide 4 — Setup */
+  .setup-content {
+    display: flex;
+    align-items: center;
+    gap: 4rem;
+    margin-top: 1rem;
+  }
+
+  .mini-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 48px);
+    gap: 4px;
+  }
+
+  .mini-cell {
+    width: 48px; height: 48px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1.5px solid rgba(181,140,71,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.55rem;
+    color: var(--cream);
+    font-family: 'Mitr', sans-serif;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .mini-cell.filled {
+    border-color: rgba(181,140,71,0.5);
+    background: rgba(181,140,71,0.08);
+  }
+
+  .mini-cell.empty {
+    color: var(--muted);
+    font-size: 0.7rem;
+  }
+
+  .setup-rules {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 320px;
+  }
+
+  .rule-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .rule-icon { font-size: 1.3rem; flex-shrink: 0; }
+  .rule-text { font-size: 0.95rem; color: var(--cream); line-height: 1.5; }
+
+  .timer-demo {
+    background: rgba(255,107,107,0.1);
+    border: 1.5px solid rgba(255,107,107,0.3);
+    border-radius: 12px;
+    padding: 0.6rem 1.2rem;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.8rem;
+    color: var(--red);
+    text-align: center;
+    margin-top: 0.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* Slide 5 — Spin */
+  .spin-content {
+    display: flex;
+    align-items: center;
+    gap: 4rem;
+    margin-top: 1rem;
+  }
+
+  .spin-wheel {
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    border: 4px solid rgba(181,140,71,0.4);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+    box-shadow: 0 0 40px rgba(181,140,71,0.2);
+  }
+
+  .spin-inner {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid rgba(181,140,71,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .spin-arrow {
+    position: absolute;
+    top: -16px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.5rem;
+  }
+
+  .clue-reveal {
+    background: var(--surface);
+    border: 2px solid rgba(181,140,71,0.3);
+    border-radius: 20px;
+    padding: 1.5rem 2rem;
+    max-width: 300px;
+  }
+
+  .clue-num {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 4rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .clue-divider {
+    width: 40px; height: 2px;
+    background: rgba(181,140,71,0.3);
+    margin: 0.75rem 0;
+  }
+
+  .clue-desc {
+    font-size: 1.3rem;
+    color: var(--cream);
+  }
+
+  /* Slide 6 — Play */
+  .play-content {
+    display: flex;
+    align-items: center;
+    gap: 4rem;
+    margin-top: 1rem;
+  }
+
+  .play-board {
+    display: grid;
+    grid-template-columns: repeat(5, 52px);
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .play-cell {
+    width: 52px; height: 52px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1.5px solid rgba(181,140,71,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.5rem;
+    color: var(--cream);
+    text-align: center;
+    line-height: 1.2;
+    cursor: default;
+    transition: all 0.2s;
+  }
+
+  .play-cell.selected {
+    border-color: var(--gold);
+    background: rgba(181,140,71,0.15);
+    box-shadow: 0 0 12px rgba(181,140,71,0.3);
+    transform: scale(1.05);
+  }
+
+  .play-cell.marked {
+    border-color: rgba(107,203,119,0.5);
+    background: rgba(107,203,119,0.1);
+    color: var(--green);
+  }
+
+  .play-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 300px;
+  }
+
+  /* Slide 7 — Judge */
+  .judge-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 700px;
+    margin-top: 0.5rem;
+  }
+
+  .judge-card {
+    background: var(--surface);
+    border: 2px solid rgba(181,140,71,0.3);
+    border-radius: 20px;
+    padding: 1.5rem 2rem;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .card-face {
+    width: 80px; height: 80px;
+    border-radius: 12px;
+    background: rgba(181,140,71,0.1);
+    border: 2px solid rgba(181,140,71,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-family: 'Fredoka', sans-serif;
+    color: var(--cream);
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .verdict-btns {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .vbtn {
+    padding: 0.5rem 1.2rem;
+    border-radius: 12px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border: none;
+    cursor: default;
+  }
+
+  .vbtn.approve { background: rgba(107,203,119,0.2); color: var(--green); border: 1.5px solid rgba(107,203,119,0.4); }
+  .vbtn.reject { background: rgba(255,107,107,0.2); color: var(--red); border: 1.5px solid rgba(255,107,107,0.4); }
+  .vbtn.forward { background: rgba(255,217,61,0.2); color: var(--yellow); border: 1.5px solid rgba(255,217,61,0.4); }
+
+  .judge-note {
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-align: center;
+    max-width: 500px;
+  }
+
+  /* Slide 8 — Win */
+  .win-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    width: 100%;
+    max-width: 700px;
+    margin-top: 1.5rem;
+  }
+
+  .win-card {
+    border-radius: 24px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .win-card.host {
+    background: rgba(181,140,71,0.08);
+    border: 2px solid rgba(181,140,71,0.3);
+  }
+
+  .win-card.player {
+    background: rgba(107,203,119,0.08);
+    border: 2px solid rgba(107,203,119,0.3);
+  }
+
+  .win-emoji { font-size: 3rem; }
+  .win-title {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+  }
+  .win-card.host .win-title { color: var(--gold); }
+  .win-card.player .win-title { color: var(--green); }
+
+  .win-condition {
+    font-size: 1rem;
+    color: var(--cream);
+    line-height: 1.6;
+  }
+
+  .bingo-badge {
+    display: inline-block;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 0.3rem 0.8rem;
+    border-radius: 8px;
+  }
+
+  .win-card.host .bingo-badge { background: rgba(181,140,71,0.2); color: var(--gold); }
+  .win-card.player .bingo-badge { background: rgba(107,203,119,0.2); color: var(--green); }
+
+  /* Slide 9 — Let's Go */
+  .letsgo-glow {
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(181,140,71,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .letsgo-title {
+    font-family: 'Fredoka', sans-serif;
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, #B58C47, #FFD93D, #6BCB77);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-align: center;
+    line-height: 1.1;
+  }
+
+  .letsgo-sub {
+    font-size: 1.2rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 0.5rem;
+  }
+
+  .letsgo-qr {
+    width: 120px; height: 120px;
+    background: var(--cream);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    margin-top: 1.5rem;
+  }
+
+  .letsgo-hint {
+    font-family: 'Fredoka', sans-serif;
+    color: var(--gold);
+    font-size: 1rem;
+    margin-top: 0.75rem;
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+<div id="slide-counter"></div>
+
+<div id="slides">
+
+  <!-- SLIDE 1: Title -->
+  <div class="slide active" id="slide-0">
+    <div class="tag">Party Game</div>
+    <div class="title-logo">FF BINGO!</div>
+    <div class="title-sub">เกมบิงโกตัวละคร — ใครรู้จักตัวละครเยอะกว่าชนะ</div>
+    <div class="title-emoji-row">🎰 🃏 ⚖️ 🏆</div>
+  </div>
+
+  <!-- SLIDE 2: Roles -->
+  <div class="slide" id="slide-1">
+    <div class="tag">ผู้เล่น</div>
+    <h2>3 บทบาทในเกม</h2>
+    <div class="roles-grid">
+      <div class="role-card host">
+        <div class="role-emoji">🖥️</div>
+        <div class="role-name">Host</div>
+        <div class="role-desc">สร้าง session, กด Spin และตัดสิน card ของ player</div>
+        <div class="role-device">PC / TV</div>
+      </div>
+      <div class="role-card player">
+        <div class="role-emoji">📱</div>
+        <div class="role-name">Player</div>
+        <div class="role-desc">กรอกชื่อตัวละคร 25 ช่อง แล้วทายตาม clue ที่ Host สุ่ม</div>
+        <div class="role-device">Mobile</div>
+      </div>
+      <div class="role-card jury">
+        <div class="role-emoji">⚖️</div>
+        <div class="role-name">Jury</div>
+        <div class="role-desc">ช่วย Host โหวตตัดสิน card ที่ Host ไม่แน่ใจ (2/3 เสียง)</div>
+        <div class="role-device">Mobile — เลือกโดย Host</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: How to Join -->
+  <div class="slide" id="slide-2">
+    <div class="tag">เริ่มต้น</div>
+    <h2>วิธีเข้าร่วมเกม</h2>
+    <div class="join-row">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0.75rem">
+        <div class="qr-box">📷</div>
+        <div style="color:var(--muted);font-size:0.85rem">สแกน QR บนจอ</div>
+      </div>
+      <div class="join-or">หรือ</div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0.75rem">
+        <div class="code-box">
+          <div class="code-label">Session Code</div>
+          <div class="code-sample">AB3K7</div>
+        </div>
+        <div style="color:var(--muted);font-size:0.85rem">กรอก code ใน browser</div>
+      </div>
+    </div>
+    <div class="join-steps">
+      <div class="step-row">
+        <div class="step-num">1</div>
+        <div style="font-size:0.95rem">เปิด browser บน mobile → เข้า URL ที่ Host แชร์</div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">2</div>
+        <div style="font-size:0.95rem">กรอกชื่อ + Session Code แล้วกด Join</div>
+      </div>
+      <div class="step-row">
+        <div class="step-num">3</div>
+        <div style="font-size:0.95rem">รอใน Lobby จนกว่า Host จะกด Start</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: Setup Phase -->
+  <div class="slide" id="slide-3">
+    <div class="tag">Phase 1</div>
+    <h2>🗒️ Setup — กรอกตัวละคร</h2>
+    <div class="setup-content">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0.75rem">
+        <div class="mini-grid">
+          ${[
+            'กูโก้','ลูฟี่','นารูโตะ','เซน้า','กอล','ไอรอน','ซาโบ','ทรัมป์','อาเธอร์','ลีออน',
+            'เอซ','บ็อบ','รินโกะ','มิเชล','สงกรานต์','เบ็ค','เอลลา','ดาวิ','ยิปซี','ปาเน่',
+            'เร็น','ซูซาน','โตโต้','ชิโร่','คิรา'
+          ].map((n, i) => `<div class="mini-cell filled">${n}</div>`).join('')}
+        </div>
+        <div style="color:var(--muted);font-size:0.8rem">ตัวอย่าง board ของ player</div>
+      </div>
+      <div class="setup-rules">
+        <div class="rule-item">
+          <div class="rule-icon">✏️</div>
+          <div class="rule-text">กรอกชื่อตัวละคร <strong style="color:var(--gold)">25 ช่อง</strong> ในตาราง 5×5</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon">🚫</div>
+          <div class="rule-text">ชื่อ <strong style="color:var(--red)">ห้ามซ้ำกัน</strong> — ระบบจะแจ้งถ้าซ้ำ</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon">🎯</div>
+          <div class="rule-text">วางใครไว้ช่องไหนก็ได้ตามใจ — กลยุทธ์ขึ้นกับคุณ!</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon">⏱️</div>
+          <div class="rule-text">มี countdown timer — ต้องกด Submit ก่อนหมดเวลา</div>
+        </div>
+        <div class="timer-demo">14:32</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: Spin Phase -->
+  <div class="slide" id="slide-4">
+    <div class="tag">Phase 2</div>
+    <h2>🎰 Spin — Host สุ่มเลข</h2>
+    <div class="spin-content">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:1.5rem">
+        <div class="spin-wheel">
+          <div class="spin-arrow">🔺</div>
+          <div class="spin-inner">42</div>
+        </div>
+        <div style="background:rgba(181,140,71,0.15);border:1.5px solid rgba(181,140,71,0.3);border-radius:12px;padding:0.6rem 1.5rem;font-family:'Fredoka',sans-serif;font-size:1.1rem;color:var(--gold)">
+          🎰 กด SPIN!
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1.2rem">
+        <div class="clue-reveal">
+          <div style="color:var(--muted);font-size:0.75rem;margin-bottom:0.5rem">Clue ที่สุ่มได้</div>
+          <div class="clue-num">#42</div>
+          <div class="clue-divider"></div>
+          <div class="clue-desc">มีผิวสีขาว</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0.6rem">
+          <div class="rule-item">
+            <div class="rule-icon">🎯</div>
+            <div class="rule-text" style="font-size:0.9rem">ถ้าเลขตรงกับ board Host → <strong style="color:var(--gold)">auto-mark</strong></div>
+          </div>
+          <div class="rule-item">
+            <div class="rule-icon">📋</div>
+            <div class="rule-text" style="font-size:0.9rem">ทุกคนเห็น Clue → เข้าสู่ Play phase</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: Play Phase -->
+  <div class="slide" id="slide-5">
+    <div class="tag">Phase 3</div>
+    <h2>🃏 Play — เลือกตัวละคร</h2>
+    <div class="play-content">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0.75rem">
+        <div class="play-board">
+          ${['กูโก้','ลูฟี่','นารูโตะ','เซน้า','กอล','ไอรอน','ซาโบ','ทรัมป์','อาเธอร์','ลีออน',
+            'เอซ','บ็อบ','รินโกะ','มิเชล','สงกรานต์','เบ็ค','เอลลา','ดาวิ','ยิปซี','ปาเน่',
+            'เร็น','ซูซาน','โตโต้','ชิโร่','คิรา'
+          ].map((n, i) => `<div class="play-cell ${i === 0 ? 'selected' : i === 5 ? 'marked' : ''}">${n}</div>`).join('')}
+        </div>
+        <div style="color:var(--muted);font-size:0.8rem">แตะช่องที่ต้องการ → Submit</div>
+      </div>
+      <div class="play-steps">
+        <div class="rule-item">
+          <div class="rule-icon">👀</div>
+          <div class="rule-text">อ่าน Clue ที่แสดงบนหน้าจอ</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon">👆</div>
+          <div class="rule-text">แตะตัวละครที่คิดว่า <strong style="color:var(--gold)">ตรงกับ Clue</strong></div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon">📤</div>
+          <div class="rule-text">กด Submit — <strong>ส่งได้ครั้งเดียวต่อ round!</strong></div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon">⏳</div>
+          <div class="rule-text">Host จะเปิด card และตัดสินทีละใบ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: Judging -->
+  <div class="slide" id="slide-6">
+    <div class="tag">การตัดสิน</div>
+    <h2>🔍 Host ตัดสิน Card</h2>
+    <div class="judge-content">
+      <div class="judge-card">
+        <div class="card-face">กูโก้</div>
+        <div style="flex:1">
+          <div style="color:var(--muted);font-size:0.8rem;margin-bottom:0.5rem">Player: ฟีฟ่า</div>
+          <div class="verdict-btns">
+            <div class="vbtn approve">✓ Approve</div>
+            <div class="vbtn forward">⚖️ Jury</div>
+            <div class="vbtn reject">✗ Reject</div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;width:100%">
+        <div style="background:rgba(107,203,119,0.08);border:1.5px solid rgba(107,203,119,0.25);border-radius:16px;padding:1rem;text-align:center">
+          <div style="font-size:1.5rem;margin-bottom:0.5rem">✅</div>
+          <div style="font-family:'Fredoka',sans-serif;font-size:1rem;color:var(--green);margin-bottom:0.3rem">Approve</div>
+          <div style="font-size:0.8rem;color:var(--muted)">mark ช่องนั้น<br>บน board player</div>
+        </div>
+        <div style="background:rgba(255,217,61,0.08);border:1.5px solid rgba(255,217,61,0.25);border-radius:16px;padding:1rem;text-align:center">
+          <div style="font-size:1.5rem;margin-bottom:0.5rem">⚖️</div>
+          <div style="font-family:'Fredoka',sans-serif;font-size:1rem;color:var(--yellow);margin-bottom:0.3rem">Jury</div>
+          <div style="font-size:0.8rem;color:var(--muted)">ส่งให้ Jury โหวต<br>2/3 เสียงตัดสิน</div>
+        </div>
+        <div style="background:rgba(255,107,107,0.08);border:1.5px solid rgba(255,107,107,0.25);border-radius:16px;padding:1rem;text-align:center">
+          <div style="font-size:1.5rem;margin-bottom:0.5rem">❌</div>
+          <div style="font-family:'Fredoka',sans-serif;font-size:1rem;color:var(--red);margin-bottom:0.3rem">Reject</div>
+          <div style="font-size:0.8rem;color:var(--muted)">ไม่ผ่าน<br>ไม่มีผลกับ board</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: Win Conditions -->
+  <div class="slide" id="slide-7">
+    <div class="tag">เงื่อนไขชนะ</div>
+    <h2>🏆 ใครชนะ?</h2>
+    <div class="win-grid">
+      <div class="win-card host">
+        <div class="win-emoji">🖥️</div>
+        <div class="win-title">Host ชนะ</div>
+        <div class="win-condition">
+          เมื่อเลขที่สุ่มได้<br>ทำให้ตาราง Host ครบ<br>
+          <div class="bingo-badge" style="margin-top:0.5rem">≥ 1 Bingo Line</div>
+        </div>
+      </div>
+      <div class="win-card player">
+        <div class="win-emoji">📱</div>
+        <div class="win-title">Player ชนะ</div>
+        <div class="win-condition">
+          เมื่อตัวละครที่ผ่านการ<br>Approve ทำให้ครบ<br>
+          <div class="bingo-badge" style="margin-top:0.5rem">≥ 3 Bingo Lines</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:1.5rem;color:var(--muted);font-size:0.9rem;text-align:center">
+      Bingo Line = 5 ช่องในแนวแถว, คอลัมน์ หรือ ทแยงมุม
+    </div>
+  </div>
+
+  <!-- SLIDE 9: Let's Go -->
+  <div class="slide" id="slide-8">
+    <div class="letsgo-glow"></div>
+    <div class="tag">พร้อมแล้ว!</div>
+    <div class="letsgo-title">Let's Play! 🎮</div>
+    <div class="letsgo-sub">สแกน QR หรือกรอก Session Code เพื่อเข้าร่วม</div>
+    <div class="letsgo-qr">📷</div>
+    <div class="letsgo-hint">รอ Host กด Start แล้วเริ่มกรอกตัวละครได้เลย!</div>
+  </div>
+
+</div>
+
+<!-- Nav -->
+<div id="nav">
+  <button class="nav-btn" id="btn-prev" onclick="go(-1)">‹</button>
+  <div id="dots"></div>
+  <button class="nav-btn" id="btn-next" onclick="go(1)">›</button>
+</div>
+
+<script>
+  const TOTAL = 9
+  let current = 0
+  let animating = false
+
+  const slides = document.querySelectorAll('.slide')
+  const dotsEl = document.getElementById('dots')
+  const progressEl = document.getElementById('progress-bar')
+  const counterEl = document.getElementById('slide-counter')
+  const btnPrev = document.getElementById('btn-prev')
+  const btnNext = document.getElementById('btn-next')
+
+  // Build dots
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div')
+    d.className = 'dot' + (i === 0 ? ' active' : '')
+    d.onclick = () => goTo(i)
+    dotsEl.appendChild(d)
+  }
+
+  function updateUI() {
+    // Progress
+    progressEl.style.width = ((current + 1) / TOTAL * 100) + '%'
+    // Counter
+    counterEl.textContent = (current + 1) + ' / ' + TOTAL
+    // Dots
+    document.querySelectorAll('.dot').forEach((d, i) => {
+      d.classList.toggle('active', i === current)
+    })
+    // Buttons
+    btnPrev.disabled = current === 0
+    btnNext.disabled = current === TOTAL - 1
+  }
+
+  function goTo(idx) {
+    if (animating || idx === current || idx < 0 || idx >= TOTAL) return
+    animating = true
+    const dir = idx > current ? 1 : -1
+    const from = slides[current]
+    const to = slides[idx]
+
+    from.classList.add('exit')
+    to.style.transform = `translateX(${dir * 60}px)`
+    to.style.opacity = '0'
+    to.classList.add('active')
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        to.style.transform = ''
+        to.style.opacity = ''
+        setTimeout(() => {
+          from.classList.remove('active', 'exit')
+          to.style.transform = ''
+          to.style.opacity = ''
+          current = idx
+          updateUI()
+          animating = false
+        }, 380)
+      })
+    })
+  }
+
+  function go(dir) { goTo(current + dir) }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(1) }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1) }
+  })
+
+  // Swipe support
+  let touchX = null
+  document.addEventListener('touchstart', e => { touchX = e.touches[0].clientX })
+  document.addEventListener('touchend', e => {
+    if (touchX === null) return
+    const dx = e.changedTouches[0].clientX - touchX
+    if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1)
+    touchX = null
+  })
+
+  updateUI()
+</script>
+</body>
+</html>
